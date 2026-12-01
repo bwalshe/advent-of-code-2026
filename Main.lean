@@ -1,8 +1,9 @@
 import Aoc.Day1
 
 
-def main : IO Unit := do
-  
-  let result <- do_day_1 "data.txt"
-  
-  IO.println s!"{result}"
+def main (args : List String): IO Unit := do
+  match args with
+  | [path] =>
+      let result <- do_day_1 path 
+      IO.println s!"{result}"
+  | _ => IO.println s!"Unrecognised args: {args}"
