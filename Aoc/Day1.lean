@@ -5,28 +5,28 @@ import Aoc.Common
 open Std 
 
 
-def update_count(count: Option Nat): Option Nat :=
+private def update_count(count: Option Nat): Option Nat :=
   match count with 
   | some c => some (c+1)
   | none => some 1
 
 
-def count_num(n: Nat)(counts: HashMap Nat Nat) : HashMap Nat Nat :=
+private def count_num(n: Nat)(counts: HashMap Nat Nat) : HashMap Nat Nat :=
   HashMap.alter counts n update_count
 
 
-def count_nums(nums : List Nat): HashMap Nat Nat := 
+private def count_nums(nums : List Nat): HashMap Nat Nat := 
   List.foldr count_num (∅: HashMap Nat Nat) nums 
 
 
-abbrev Count := (Nat × Nat)
-abbrev TopN (n : Nat) := Vector (Nat × Nat) n
+private abbrev Count := (Nat × Nat)
+private abbrev TopN (n : Nat) := Vector (Nat × Nat) n
   
 
-def cmp_count (cmp: Nat-> Nat -> Bool) (c1: Count) (c2: Count): Bool := cmp c1.snd c2.snd
+private def cmp_count (cmp: Nat-> Nat -> Bool) (c1: Count) (c2: Count): Bool := cmp c1.snd c2.snd
 
 
-def update_top {n: Nat} [NeZero n] (cmp: Nat-> Nat -> Bool) (tops : TopN n) (count : Count) : TopN n :=
+private def update_top {n: Nat} [NeZero n] (cmp: Nat-> Nat -> Bool) (tops : TopN n) (count : Count) : TopN n :=
   have : 0 < n := Nat.zero_lt_of_ne_zero (NeZero.ne n)
   let cmp := cmp_count cmp
   if cmp tops[0] count
@@ -37,7 +37,7 @@ def update_top {n: Nat} [NeZero n] (cmp: Nat-> Nat -> Bool) (tops : TopN n) (cou
   else tops
 
 
-def find_top (n: Nat) [NeZero n] (cmp: Nat-> Nat -> Bool) (counts: List Count) : Option (Vector Count n) :=
+private def find_top (n: Nat) [NeZero n] (cmp: Nat-> Nat -> Bool) (counts: List Count) : Option (Vector Count n) :=
   match counts.splitAt n with 
   | (start, rest) =>
       let start := start.toArray 
@@ -49,11 +49,11 @@ def find_top (n: Nat) [NeZero n] (cmp: Nat-> Nat -> Bool) (counts: List Count) :
       else none
 
 
-def mul_vals (l: Vector Count n) : Nat :=
+private def mul_vals (l: Vector Count n) : Nat :=
   Vector.foldl (· * ·) 1  $ l.map Prod.fst 
 
 
-def parseNats (path : System.FilePath) : IO (List Nat) := do
+private def parseNats (path : System.FilePath) : IO (List Nat) := do
   let lines ← IO.FS.lines path
   lines.toList.mapM fun line =>
     match line.trimAscii.toNat? with
