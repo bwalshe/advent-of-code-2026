@@ -45,32 +45,36 @@ private def insertEverywhere (a : α) : List α → List (List α)
   | []      => [[a]]
   | x :: xs => (a :: x :: xs) :: (insertEverywhere a xs).map (x :: ·)
 
+
 private def perms : List α → List (List α)
   | []      => [[]]
   | x :: xs => (perms xs).flatMap (insertEverywhere x)
 
+
 private def nonZeroIdx {n : Nat} (counts : Vector Nat n) : List (Fin n) :=
   (List.finRange n).filter fun i => counts[i] > 0
+
 
 private def greedyRearrange (path: List ColorIndex) : Nat := 
   let counts := countVals path 
   let keys: List ColorIndex := nonZeroIdx counts 
-  let repeats := (counts.toList.map (· -1)).sum * ncolors 
-  let extra := ((perms keys).map distancePath).foldl max 0
+  let repeats := (counts.toList.map (· - 1)).sum * ncolors
+  let extra :=  perms keys |>.map distancePath |>.foldl max 0
   repeats + extra
 
 
 private def task2 : String → Option Nat := Functor.map greedyRearrange ∘ toIndices 
 
+
 private def readColors (path : System.FilePath) : IO (String) := 
   let lines := IO.FS.lines path
-  lines.map (fun l => l[0]!)
+  lines.map fun l => l[0]!
 
 
 def doDayTwo (path: System.FilePath) : IO (DayResult) := do 
   let color_path: String ← readColors (path)
   return {
-    task1 := s!"{task1 color_path }",
+    task1 := s!"{task1 color_path}",
     task2 := s!"{task2 color_path}"
   }
 
